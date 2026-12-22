@@ -1,7 +1,7 @@
 <odoo>
   <record id="get_missing_invoice_documents" model="ai.tool">
     <field name="name">get_missing_invoice_documents</field>
-    <field name="description">Vendor bills without a visible PDF directly attached. Offset pages through all bills.</field>
+    <field name="description">Vendor bills without a visible PDF, JPEG or PNG directly attached. Offset pages through all bills.</field>
     <field name="function_name">_ai_get_missing_invoice_documents</field>
     <field name="kind">generic</field>
     <field name="model_id" ref="ai_tool.model_ai_tool" />
@@ -17,6 +17,20 @@
     <field name="name">attach_invoice_document</field>
     <field name="description">Copy an accessible PDF or XML from this company to a draft. Reject duplicate files.</field>
     <field name="function_name">_ai_attach_invoice_document</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="identify_invoice_company" model="ai.tool">
+    <field name="name">identify_invoice_company</field>
+    <field name="description">Find allowed buyer companies by VAT. Select explicitly when multiple companies match.</field>
+    <field name="function_name">_ai_identify_invoice_company</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="create_vendor_bill_from_document" model="ai.tool">
+    <field name="name">create_vendor_bill_from_document</field>
+    <field name="description">Pass original PDF/JPEG/PNG and extracted values. Include VAT numbers when printed. Preview by default. Set confirm=true only after review to save a draft with the original file.</field>
+    <field name="function_name">_ai_create_vendor_bill_from_document</field>
     <field name="kind">generic</field>
     <field name="model_id" ref="ai_tool.model_ai_tool" />
   </record>

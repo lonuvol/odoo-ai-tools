@@ -42,7 +42,7 @@ class AiTool(models.Model):
 
     @tool("start end", **PERIOD, offset=PAGE)
     def _ai_get_missing_invoice_documents(self, company_id, start, end, offset=0):
-        """Vendor bills without a visible PDF directly attached. Offset pages through all bills."""
+        """Vendor bills without a visible PDF, JPEG or PNG directly attached. Offset pages through all bills."""
         env = scoped(self, company_id)
         result = page(
             env,
@@ -59,7 +59,7 @@ class AiTool(models.Model):
                 [
                     ("res_model", "=", "account.move"),
                     ("res_id", "in", ids),
-                    ("mimetype", "=", "application/pdf"),
+                    ("mimetype", "in", ["application/pdf", "image/jpeg", "image/png"]),
                 ]
             )
             .mapped("res_id")
