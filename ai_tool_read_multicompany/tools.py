@@ -1,6 +1,6 @@
 from odoo import models
 from odoo.addons.ai_tool_business.common import ID, PAGE, TEXT, scoped, tool
-from odoo.addons.ai_tool_security.models import access, scope
+from odoo.addons.ai_tool_security.models import access, check_model, scope
 from odoo.exceptions import AccessError, ValidationError
 
 STRINGS = {"type": "array", "items": TEXT}
@@ -79,7 +79,9 @@ class AiTool(models.Model):
         for policy in policies:
             model = policy.model_id.model
             try:
-                access(env, model, "read")
+                # Policies are already scoped. Resolve fields only on demand.
+                check_model(model)
+                env["ir.model"]._ai_target(model)
             except AccessError:
                 continue
             result.append(
@@ -117,8 +119,9 @@ class AiTool(models.Model):
         bounds(limit, offset)
         if (
             not isinstance(fields, list)
-            or len(fields) > 50
+            or not 1 <= len(fields) <= 50
             or any(not isinstance(n, str) or n not in allowed for n in fields)
+            or len(set(fields)) != len(fields)
         ):
             raise AccessError("Use get_allowed_fields to select columns")
         bits = order.split()

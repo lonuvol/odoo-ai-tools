@@ -14,6 +14,21 @@ them. For MCP, install ai_oca_mcp and explicitly select tools on a server.
    and record rules before enabling each tool.
 4. Test with disposable records before connecting to a live database.
 
+## Selecting a smaller MCP catalogue
+
+The optional [catalogue](ai_tool_business/catalog.py) defines 35 daily reads
+and four operations that can create records or files. Review each operation
+before enabling it. For read-only deployments use DAILY_READ alone.
+Add OPTIONAL_READ groups for contracts, loans, intercompany reporting or tax.
+Use select_tools with a recordset from trusted add-ons, the chosen reads and
+the chosen writes. It rejects missing names, duplicates and ambiguous matches.
+No server configuration changes automatically.
+
+The daily profile uses company_search_read and read_group for simple lists.
+Keep the individual list tools available for installations without OCA reads
+or workflows requiring their specific filters and output. Model access and
+tool publication must be configured separately.
+
 ## Optional generic tools
 
 Install ai_tool_security with OCA ai_tool_read. In AI → Configuration →

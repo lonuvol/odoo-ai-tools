@@ -191,7 +191,7 @@ def check_target(target):
         )
 
 
-def access(env, model, operation):
+def check_model(model):
     if not isinstance(model, str) or model.startswith(
         (
             "ir.",
@@ -205,6 +205,10 @@ def access(env, model, operation):
         )
     ):
         raise AccessError("Model not available")
+
+
+def access(env, model, operation):
+    check_model(model)
     # Only the access policy itself requires elevation.
     policy = (
         env["ai.model.permission"]
@@ -238,12 +242,13 @@ def access(env, model, operation):
 def scope(obj):
     if obj._name == "res.company":
         return [("id", "=", obj.env.company.id)]
+    domain = []
     if "company_id" in obj._fields:
-        return [("company_id", "in", [False, obj.env.company.id])]
+        domain.append(("company_id", "in", [False, obj.env.company.id]))
     if "company_ids" in obj._fields:
-        return [
+        domain += [
             "|",
             ("company_ids", "=", False),
             ("company_ids", "in", [obj.env.company.id]),
         ]
-    return []
+    return domain

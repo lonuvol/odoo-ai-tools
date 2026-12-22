@@ -68,6 +68,8 @@ class AiTool(models.Model):
             if measure:
                 raise ValidationError("Count uses records, omit measure")
             if not keys:
+                if offset:
+                    return {"groups": [], "next_offset": None}
                 return {
                     "groups": [{"value": obj.search_count(filters)}],
                     "next_offset": None,

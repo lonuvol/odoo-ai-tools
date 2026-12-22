@@ -31,6 +31,12 @@ class TestAccess(TransactionCase):
             }
         )
         self.assertIn("groups", run(**params))
+        self.assertEqual(run(**params, offset=1)["groups"], [])
+        models = tool._ai_list_allowed_models(company.id)["models"]
+        self.assertEqual([m["model"] for m in models], [model.model])
+        for columns in ([], ["email", "email"]):
+            with self.assertRaises(AccessError):
+                tool._ai_company_search_read(company.id, model.model, columns)
         email.ai_sensitive = True
         with self.assertRaises(AccessError):
             run(**params)
