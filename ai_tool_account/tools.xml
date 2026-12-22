@@ -13,4 +13,46 @@
     <field name="function_name">_ai_create_invoice</field>
     <field name="kind">generic</field>
   </record>
+  <record id="check_duplicate_invoice" model="ai.tool">
+    <field name="name">check_duplicate_invoice</field>
+    <field name="description">Check non-cancelled invoices for a matching reference before creating a draft.</field>
+    <field name="function_name">_ai_check_duplicate_invoice</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_open_items" model="ai.tool">
+    <field name="name">get_open_items</field>
+    <field name="description">Open posted instalments and credits. Signed company-currency totals include all pages.</field>
+    <field name="function_name">_ai_get_open_items</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="validate_invoice_totals" model="ai.tool">
+    <field name="name">validate_invoice_totals</field>
+    <field name="description">Compare a draft total against the source document in invoice currency.</field>
+    <field name="function_name">_ai_validate_invoice_totals</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="update_draft_invoice" model="ai.tool">
+    <field name="name">update_draft_invoice</field>
+    <field name="description">Write reference or dates to a draft only. Payment terms take precedence over manual due dates.</field>
+    <field name="function_name">_ai_update_draft_invoice</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="duplicate_invoice" model="ai.tool">
+    <field name="name">duplicate_invoice</field>
+    <field name="description">Create a new draft from an invoice. For a full credit note select a posted invoice and credit_note=true.</field>
+    <field name="function_name">_ai_duplicate_invoice</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="suggest_expense_account" model="ai.tool">
+    <field name="name">suggest_expense_account</field>
+    <field name="description">Most frequent expense accounts on the last 100 posted vendor bill lines.</field>
+    <field name="function_name">_ai_suggest_expense_account</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
 </odoo>

@@ -1,0 +1,23 @@
+<odoo>
+  <record id="get_missing_invoice_documents" model="ai.tool">
+    <field name="name">get_missing_invoice_documents</field>
+    <field name="description">Vendor bills without a visible PDF directly attached. Offset pages through all bills.</field>
+    <field name="function_name">_ai_get_missing_invoice_documents</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_invoice_documents" model="ai.tool">
+    <field name="name">get_invoice_documents</field>
+    <field name="description">List invoice attachments and authenticated download paths. No public tokens.</field>
+    <field name="function_name">_ai_get_invoice_documents</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="attach_invoice_document" model="ai.tool">
+    <field name="name">attach_invoice_document</field>
+    <field name="description">Copy an accessible PDF or XML from this company to a draft. Reject duplicate files.</field>
+    <field name="function_name">_ai_attach_invoice_document</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>

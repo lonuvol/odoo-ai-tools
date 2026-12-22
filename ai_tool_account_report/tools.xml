@@ -1,0 +1,30 @@
+<odoo>
+  <record id="get_financial_report" model="ai.tool">
+    <field name="name">get_financial_report</field>
+    <field name="description">Posted account totals. Debit positive, credit negative. Balance sheet lists cumulative accounts before year-end allocation.</field>
+    <field name="function_name">_ai_get_financial_report</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_general_ledger" model="ai.tool">
+    <field name="name">get_general_ledger</field>
+    <field name="description">Posted journal items by account in date order.</field>
+    <field name="function_name">_ai_get_general_ledger</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="compare_periods" model="ai.tool">
+    <field name="name">compare_periods</field>
+    <field name="description">Compare profit and loss for two periods in one company.</field>
+    <field name="function_name">_ai_compare_periods</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_aged_balances" model="ai.tool">
+    <field name="name">get_aged_balances</field>
+    <field name="description">Current open balances by maturity bucket in company currency, net of credits.</field>
+    <field name="function_name">_ai_get_aged_balances</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>

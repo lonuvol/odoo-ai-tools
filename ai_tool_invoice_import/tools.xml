@@ -1,0 +1,16 @@
+<odoo>
+  <record id="analyze_invoice_document" model="ai.tool">
+    <field name="name">analyze_invoice_document</field>
+    <field name="description">Parse an existing Odoo document with installed OCA parsers. No OCR.</field>
+    <field name="function_name">_ai_analyze_invoice_document</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="import_vendor_bill" model="ai.tool">
+    <field name="name">import_vendor_bill</field>
+    <field name="description">Import a checked document as a draft. Requires an existing matched supplier and matching total.</field>
+    <field name="function_name">_ai_import_vendor_bill</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>

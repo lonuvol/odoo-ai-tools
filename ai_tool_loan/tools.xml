@@ -1,0 +1,23 @@
+<odoo>
+  <record id="list_loans" model="ai.tool">
+    <field name="name">list_loans</field>
+    <field name="description">List loans and principal by currency. Defaults to posted loans.</field>
+    <field name="function_name">_ai_list_loans</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_loan_schedule" model="ai.tool">
+    <field name="name">get_loan_schedule</field>
+    <field name="description">Scheduled instalments of posted loans. A booked entry does not prove payment.</field>
+    <field name="function_name">_ai_get_loan_schedule</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_debt_summary" model="ai.tool">
+    <field name="name">get_debt_summary</field>
+    <field name="description">Outstanding principal of posted loans, grouped by currency.</field>
+    <field name="function_name">_ai_get_debt_summary</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>

@@ -1,0 +1,37 @@
+<odoo>
+  <record id="list_contracts" model="ai.tool">
+    <field name="name">list_contracts</field>
+    <field name="description">List contracts, recurrence and next invoice dates.</field>
+    <field name="function_name">_ai_list_contracts</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_contract_calendar" model="ai.tool">
+    <field name="name">get_contract_calendar</field>
+    <field name="description">Next invoice or expiry dates of non-terminated contracts, not all future occurrences.</field>
+    <field name="function_name">_ai_get_contract_calendar</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_contract_history" model="ai.tool">
+    <field name="name">get_contract_history</field>
+    <field name="description">Invoices linked through contract lines.</field>
+    <field name="function_name">_ai_get_contract_history</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="simulate_contract_increase" model="ai.tool">
+    <field name="name">simulate_contract_increase</field>
+    <field name="description">Active contract lines and monthly run rate before tax. Simulation never changes prices.</field>
+    <field name="function_name">_ai_simulate_contract_increase</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="create_contract" model="ai.tool">
+    <field name="name">create_contract</field>
+    <field name="description">Create an archived contract header for review. Add lines and activate manually in Odoo.</field>
+    <field name="function_name">_ai_create_contract</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>

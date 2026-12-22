@@ -1,0 +1,9 @@
+{
+    "name": "AI Tool - Treasury",
+    "version": "16.0.1.0.0",
+    "author": "lonuvol",
+    "website": "https://github.com/lonuvol/odoo-ai-tools",
+    "license": "AGPL-3",
+    "depends": ["ai_tool_business", "account_payment_order", "account_payment_return"],
+    "data": ["tools.xml"],
+}

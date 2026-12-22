@@ -1,0 +1,23 @@
+<odoo>
+  <record id="get_intercompany_invoices" model="ai.tool">
+    <field name="name">get_intercompany_invoices</field>
+    <field name="description">Compare outgoing invoices with visible OCA-linked vendor bills. Missing links require review.</field>
+    <field name="function_name">_ai_get_intercompany_invoices</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="compare_companies" model="ai.tool">
+    <field name="name">compare_companies</field>
+    <field name="description">Profit by allowed company in each local currency. No consolidation or FX conversion.</field>
+    <field name="function_name">_ai_compare_companies</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_intercompany_balances" model="ai.tool">
+    <field name="name">get_intercompany_balances</field>
+    <field name="description">Open receivable and payable balances in each company's currency. Compare only like currencies.</field>
+    <field name="function_name">_ai_get_intercompany_balances</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>

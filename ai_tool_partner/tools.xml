@@ -6,4 +6,11 @@
     <field name="function_name">_ai_create_partner</field>
     <field name="kind">generic</field>
   </record>
+  <record id="match_invoice_partner" model="ai.tool">
+    <field name="name">match_invoice_partner</field>
+    <field name="description">Find visible partners by VAT number in the selected company.</field>
+    <field name="function_name">_ai_match_invoice_partner</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
 </odoo>
