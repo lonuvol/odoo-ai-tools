@@ -14,6 +14,37 @@ them. For MCP, install ai_oca_mcp and explicitly select tools on a server.
    and record rules before enabling each tool.
 4. Test with disposable records before connecting to a live database.
 
+## Optional generic tools
+
+Install ai_tool_security with OCA ai_tool_read. In AI → Configuration →
+Model Permissions, create a rule per internal user, company and model.
+Enable Read and select fields. Grant Aggregate, Create and Update separately.
+Odoo access rights and record rules still apply. Without a rule access is denied.
+
+- ai_tool_read_multicompany provides list_allowed_models, get_allowed_fields
+  and company_search_read. Select these on MCP instead of the unrestricted
+  catalogue of generic tools. Specify company_id even for shared records.
+- ai_tool_read_group provides read_group for count, sum, avg, min and max.
+  Select up to three grouping fields and keep currencies and units separate.
+- ai_tool_create and ai_tool_write provide create_record and write_record.
+  Install and expose each independently. Only enable reviewed fields on models
+  with well-understood ORM hooks. Shared records, nested writes and protected
+  models such as invoices and stock moves require dedicated workflows.
+- ai_tool_audit stores the proposed and previous values in Change Requests.
+  Limit administrator access and plan retention for these records and MCP logs.
+
+With dry_run=true (default), a preview stores a request without changing the
+business record. Full ORM validation occurs on application. By default another
+administrator reviews the request in AI → Configuration → Change Requests.
+Within 30 minutes submit the same arguments with dry_run=false and request_id.
+A ready request skips manual review but still requires this second call.
+Changed values, stale records and reused requests require a new preview.
+
+Field flags ai_no_read, ai_sensitive, ai_no_create, ai_no_write and
+ai_require_confirmation further restrict generic access. Review specialised
+tools and raw OCA tools separately. They do not inherit the model permission
+list. Existing business tools can still run without the optional modules.
+
 | Area | Additional OCA source |
 | --- | --- |
 | Stock packaging and secondary units | OCA/product-attribute |

@@ -1,0 +1,44 @@
+<odoo>
+  <record id="permission_company" model="ir.rule">
+    <field name="name">AI model permissions by company</field>
+    <field name="model_id" ref="model_ai_model_permission"/>
+    <field name="domain_force">[('company_id','in',company_ids)]</field>
+  </record>
+  <record id="field_form" model="ir.ui.view">
+    <field name="name">AI field restrictions</field>
+    <field name="model">ir.model.fields</field>
+    <field name="inherit_id" ref="ai_tool_read.ir_model_fields_view_form"/>
+    <field name="arch" type="xml">
+      <field name="ai_no_read" position="after">
+        <field name="ai_sensitive"/><field name="ai_no_create"/><field name="ai_no_write"/><field name="ai_require_confirmation"/>
+      </field>
+    </field>
+  </record>
+  <record id="permissions_list" model="ir.ui.view">
+    <field name="model">ai.model.permission</field>
+    <field name="arch" type="xml">
+      <tree><field name="company_id"/><field name="user_id"/><field name="model_id"/>
+        <field name="allow_read"/><field name="allow_group"/><field name="allow_create"/><field name="allow_write"/><field name="require_confirmation"/>
+      </tree>
+    </field>
+  </record>
+  <record id="permissions_form" model="ir.ui.view">
+    <field name="model">ai.model.permission</field>
+    <field name="arch" type="xml">
+      <form><sheet>
+        <group><group><field name="active"/><field name="company_id"/><field name="user_id"/><field name="model_id" options="{'no_create':True}"/></group>
+        <group><field name="allow_read"/><field name="allow_group"/><field name="allow_create"/><field name="allow_write"/><field name="require_confirmation"/></group></group>
+        <group>
+          <field name="read_ids" domain="[('model_id','=',model_id)]" widget="many2many_tags" options="{'no_create':True}"/>
+          <field name="create_ids" domain="[('model_id','=',model_id)]" widget="many2many_tags" options="{'no_create':True}"/>
+          <field name="write_ids" domain="[('model_id','=',model_id)]" widget="many2many_tags" options="{'no_create':True}"/>
+        </group>
+      </sheet></form>
+    </field>
+  </record>
+  <record id="permissions_action" model="ir.actions.act_window">
+    <field name="name">Model Permissions</field><field name="res_model">ai.model.permission</field><field name="view_mode">tree,form</field>
+  </record>
+  <menuitem id="configuration" name="Configuration" parent="ai_tool.ai_menu_root" groups="base.group_system"/>
+  <menuitem id="permissions" name="Model Permissions" parent="configuration" action="permissions_action" groups="base.group_system"/>
+</odoo>

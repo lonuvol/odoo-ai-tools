@@ -1,0 +1,23 @@
+<odoo>
+  <record id="list_allowed_models" model="ai.tool">
+    <field name="name">list_allowed_models</field>
+    <field name="description">List configured models with read access for this user and company.</field>
+    <field name="function_name">_ai_list_allowed_models</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_allowed_fields" model="ai.tool">
+    <field name="name">get_allowed_fields</field>
+    <field name="description">List fields permitted by both OCA and the current company policy.</field>
+    <field name="function_name">_ai_get_allowed_fields</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="company_search_read" model="ai.tool">
+    <field name="name">company_search_read</field>
+    <field name="description">Read selected fields via OCA. AND filters only. Order by one stored field. Relations return IDs.</field>
+    <field name="function_name">_ai_company_search_read</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>

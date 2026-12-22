@@ -1,0 +1,9 @@
+<odoo>
+  <record id="read_group" model="ai.tool">
+    <field name="name">read_group</field>
+    <field name="description">Aggregate allowed stored fields. Group by up to three fields, using date:month or date:year for dates. Keep currencies and units separate.</field>
+    <field name="function_name">_ai_read_group</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>

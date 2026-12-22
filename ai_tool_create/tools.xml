@@ -1,0 +1,9 @@
+<odoo>
+  <record id="create_record" model="ai.tool">
+    <field name="name">create_record</field>
+    <field name="description">Preview a single authorised create operation. After approval resubmit identical parameters with dry_run=false and the returned request_id. No nested writes.</field>
+    <field name="function_name">_ai_create_record</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>
