@@ -8,6 +8,8 @@ you choose which tools to expose to each MCP client.
 
 | Tools | Purpose |
 | --- | --- |
+| `list_installed_modules` | Find installed modules by name, author or source folder. |
+| `describe_model`, `get_module_models` | Inspect accessible business schemas and trace fields to module external IDs. |
 | `list_companies`, `list_allowed_models`, `get_allowed_fields` | Discover accessible companies, models and fields. |
 | `company_search_read` | Filter, sort and page through records in a selected company. |
 | `read_group` | Count records, calculate sums, averages and ranges, and group amounts by currency. |
@@ -49,6 +51,7 @@ you choose which tools to expose to each MCP client.
 
 ## Access controls
 
+Discovery requires the AI business metadata discovery group. It grants no record access.
 Generic tools use OCA `ai_tool_read` and permissions configured per user,
 company, model and field. `ai_tool_audit` records generic change requests.
 Review specialised tools separately before enabling them, especially those

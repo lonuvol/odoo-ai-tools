@@ -1,6 +1,9 @@
 """Explicit MCP selections. Importing this module never enables any tool."""
 
 DAILY_READ = (
+    "list_installed_modules",
+    "describe_model",
+    "get_module_models",
     "company_search_read",
     "compare_inventory",
     "compare_periods",
