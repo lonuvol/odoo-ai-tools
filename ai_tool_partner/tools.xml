@@ -1,0 +1,9 @@
+<odoo>
+  <record id="create_contact" model="ai.tool">
+    <field name="name">create_partner</field>
+    <field name="description">Create one contact in the selected company. Check for duplicates first.</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+    <field name="function_name">_ai_create_partner</field>
+    <field name="kind">generic</field>
+  </record>
+</odoo>

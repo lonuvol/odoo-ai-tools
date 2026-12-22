@@ -1,0 +1,9 @@
+<odoo>
+  <record id="companies" model="ai.tool">
+    <field name="name">list_companies</field>
+    <field name="description">List permitted companies. Confirm the company before writing.</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+    <field name="function_name">_ai_list_companies</field>
+    <field name="kind">generic</field>
+  </record>
+</odoo>
