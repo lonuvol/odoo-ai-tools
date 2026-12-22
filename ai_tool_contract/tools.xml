@@ -1,11 +1,4 @@
 <odoo>
-  <record id="get_contract_calendar" model="ai.tool">
-    <field name="name">get_contract_calendar</field>
-    <field name="description">Next invoice or expiry dates of non-terminated contracts, not all future occurrences.</field>
-    <field name="function_name">_ai_get_contract_calendar</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
   <record id="get_contract_history" model="ai.tool">
     <field name="name">get_contract_history</field>
     <field name="description">Invoices linked through contract lines.</field>

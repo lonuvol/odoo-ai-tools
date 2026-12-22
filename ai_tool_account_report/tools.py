@@ -1,12 +1,10 @@
 from odoo import fields, models
 from odoo.addons.ai_tool_business.common import (
     ID,
-    PAGE,
     PERIOD,
     TEXT,
     choice,
     company,
-    page,
     period,
     positive,
     scoped,
@@ -51,23 +49,6 @@ class AiTool(models.Model):
                 -sum(r["balance"] for r in rows)
             ),
         }
-
-    @tool("start end account_id", **PERIOD, account_id=ID, offset=PAGE)
-    def _ai_get_general_ledger(self, company_id, start, end, account_id, offset=0):
-        """Posted journal items by account in date order."""
-        env = scoped(self, company_id)
-        domain = period(start, end) + [
-            ("parent_state", "=", "posted"),
-            ("account_id", "=", positive(account_id)),
-        ]
-        return page(
-            env,
-            "account.move.line",
-            "date move_id partner_id name debit credit balance",
-            domain,
-            offset,
-            "date,id",
-        )
 
     @tool(
         "start end previous_start previous_end",

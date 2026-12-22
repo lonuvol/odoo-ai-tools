@@ -1,14 +1,8 @@
-from odoo import fields, models
+from odoo import models
 from odoo.addons.ai_tool_business.common import (
-    FLAG,
     ID,
-    PAGE,
-    PERIOD,
-    TEXT,
     page,
-    period,
     scoped,
-    sums,
     tool,
 )
 from odoo.addons.ai_tool_business.tools import lookup
@@ -16,23 +10,6 @@ from odoo.addons.ai_tool_business.tools import lookup
 
 class AiTool(models.Model):
     _inherit = "ai.tool"
-
-    @tool("start end", **PERIOD, unreconciled_only=FLAG, offset=PAGE)
-    def _ai_get_bank_transactions(
-        self, company_id, start, end, unreconciled_only=False, offset=0
-    ):
-        """Bank statement lines, optionally only those not reconciled."""
-        domain = period(start, end)
-        if unreconciled_only:
-            domain.append(("is_reconciled", "=", False))
-        return page(
-            scoped(self, company_id),
-            "account.bank.statement.line",
-            "date journal_id partner_id payment_ref amount currency_id is_reconciled",
-            domain,
-            offset,
-            "date,id",
-        )
 
     @tool("statement_line_id", statement_line_id=ID)
     def _ai_suggest_reconciliation(self, company_id, statement_line_id):
@@ -61,39 +38,3 @@ class AiTool(models.Model):
         return page(
             env, "account.move", "name ref invoice_date amount_residual", domain
         )
-
-    @tool("end", end=TEXT)
-    def _ai_get_bank_balances(self, company_id, end):
-        """Posted liquidity account balances through the specified date in company currency."""
-        env = scoped(self, company_id)
-        domain = [
-            ("date", "<=", fields.Date.to_date(end)),
-            ("parent_state", "=", "posted"),
-            ("account_type", "=", "asset_cash"),
-        ]
-        return {
-            "currency": env.company.currency_id.name,
-            "accounts": sums(
-                env, "account.move.line", domain, ["balance"], ["account_id"]
-            ),
-        }
-
-    @tool("start end", **PERIOD)
-    def _ai_get_cash_forecast(self, company_id, start, end):
-        """Signed open receivables and payables by maturity month in company currency. Excludes unbooked flows."""
-        env = scoped(self, company_id)
-        domain = period(start, end, "date_maturity") + [
-            ("parent_state", "=", "posted"),
-            ("account_type", "in", ["asset_receivable", "liability_payable"]),
-            ("reconciled", "=", False),
-        ]
-        return {
-            "currency": env.company.currency_id.name,
-            "months": sums(
-                env,
-                "account.move.line",
-                domain,
-                ["amount_residual"],
-                ["date_maturity:month", "account_id"],
-            ),
-        }

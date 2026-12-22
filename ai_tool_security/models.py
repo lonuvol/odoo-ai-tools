@@ -1,3 +1,5 @@
+import json
+
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
@@ -105,6 +107,9 @@ class Permission(models.Model):
         ondelete="cascade",
         domain=[("transient", "=", False)],
     )
+    read_filters = fields.Text(
+        help="Mandatory AND filters for generic reads and aggregates as a JSON list of [field, operator, value]."
+    )
     allow_read = fields.Boolean("Read")
     allow_group = fields.Boolean("Aggregate")
     allow_create = fields.Boolean("Create")
@@ -141,10 +146,12 @@ class Permission(models.Model):
 
     @api.onchange("model_id")
     def _reset_fields(self):
+        self.read_filters = False
         self.read_ids = self.create_ids = self.write_ids = False
 
     @api.constrains(
         "model_id",
+        "read_filters",
         "read_ids",
         "create_ids",
         "write_ids",
@@ -172,6 +179,24 @@ class Permission(models.Model):
                 rec.allow_group or rec.allow_create or rec.allow_write
             ) and not rec.allow_read:
                 raise ValidationError("Enable read first")
+            if rec.read_filters:
+                if rec.allow_create or rec.allow_write:
+                    raise ValidationError("Filtered policies must be read only")
+                try:
+                    terms = json.loads(rec.read_filters)
+                except ValueError as exc:
+                    raise ValidationError("Invalid JSON filters") from exc
+                if (
+                    not isinstance(terms, list)
+                    or not terms
+                    or any(
+                        not isinstance(t, list)
+                        or len(t) != 3
+                        or t[0] not in rec.read_ids.mapped("name")
+                        for t in terms
+                    )
+                ):
+                    raise ValidationError("Use filters on readable fields")
             if rec.allow_create or rec.allow_write:
                 check_target(self.env[rec.model_id.model])
 

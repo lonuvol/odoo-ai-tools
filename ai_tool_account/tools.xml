@@ -6,20 +6,6 @@
     <field name="function_name">_ai_create_invoice</field>
     <field name="kind">generic</field>
   </record>
-  <record id="check_duplicate_invoice" model="ai.tool">
-    <field name="name">check_duplicate_invoice</field>
-    <field name="description">Check non-cancelled invoices for a matching reference before creating a draft.</field>
-    <field name="function_name">_ai_check_duplicate_invoice</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
-  <record id="get_open_items" model="ai.tool">
-    <field name="name">get_open_items</field>
-    <field name="description">Open posted instalments and credits. Signed company-currency totals include all pages.</field>
-    <field name="function_name">_ai_get_open_items</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
   <record id="validate_invoice_totals" model="ai.tool">
     <field name="name">validate_invoice_totals</field>
     <field name="description">Compare a draft total against the source document in invoice currency.</field>

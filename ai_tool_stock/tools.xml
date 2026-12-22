@@ -27,11 +27,4 @@
     <field name="kind">generic</field>
     <field name="model_id" ref="ai_tool.model_ai_tool" />
   </record>
-  <record id="get_stock_history" model="ai.tool">
-    <field name="name">get_stock_history</field>
-    <field name="description">Completed movements by UTC date, optionally only inventory adjustments.</field>
-    <field name="function_name">_ai_get_stock_history</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
 </odoo>

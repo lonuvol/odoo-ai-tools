@@ -5,10 +5,8 @@ from odoo.addons.ai_tool_business.common import (
     FLAG,
     ID,
     NUM,
-    PAGE,
     TEXT,
     atomic_write,
-    page,
     positive,
     scoped,
     tool,
@@ -108,32 +106,6 @@ class AiTool(models.Model):
             if p.lst_price
             else None,
         }
-
-    @tool("product_id", product_id=ID, offset=PAGE)
-    def _ai_get_product_history(self, company_id, product_id, offset=0):
-        """Purchase and sale order lines with prices in order currencies when those apps are installed."""
-        env = scoped(self, company_id)
-        lookup(env, "product.product", product_id)
-        result = {}
-        for model, qty in [
-            ("purchase.order.line", "product_qty"),
-            ("sale.order.line", "product_uom_qty"),
-        ]:
-            if model in env and env[model].check_access_rights(
-                "read", raise_exception=False
-            ):
-                result[model] = page(
-                    env,
-                    model,
-                    "order_id currency_id price_unit product_uom " + qty,
-                    [
-                        ("product_id", "=", product_id),
-                        ("state", "not in", ["draft", "sent", "cancel"]),
-                    ],
-                    offset,
-                    "id desc",
-                )
-        return result
 
     @tool("name confirm", name=TEXT, parent_id=ID, confirm=FLAG)
     @atomic_write

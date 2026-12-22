@@ -21,7 +21,7 @@ class TestAccess(TransactionCase):
         run = tool._ai_read_group
         with self.assertRaises(AccessError):
             run(**params)
-        self.env["ai.model.permission"].create(
+        policy = self.env["ai.model.permission"].create(
             {
                 "user_id": actor.id,
                 "company_id": company.id,
@@ -53,6 +53,12 @@ class TestAccess(TransactionCase):
         self.assertFalse(result["records"])
         with self.assertRaises(AccessError):
             read(company.id, model.model, ["id"], any_of=[["phone", "=", "x"]])
+        policy.read_filters = '[["email","=","nobody@example.invalid"]]'
+        self.assertFalse(
+            read(company.id, model.model, ["id"], any_of=alternatives)["records"]
+        )
+        self.assertEqual(run(**params)["groups"][0]["value"], 0)
+        policy.read_filters = False
         email.ai_sensitive = True
         with self.assertRaises(AccessError):
             check_report_fields(tool.env, model.model, ["id"], [("email", "=", False)])
@@ -60,3 +66,30 @@ class TestAccess(TransactionCase):
             read(company.id, model.model, ["id"], any_of=alternatives)
         with self.assertRaises(AccessError):
             run(**params)
+
+    def test_computed_currency_sum(self):
+        from unittest.mock import Mock, patch
+        from odoo.exceptions import ValidationError
+        from .. import tools
+
+        records = Mock()
+        records.read.return_value = [
+            {"amount": 0.1, "currency_id": 1},
+            {"amount": 0.2, "currency_id": 1},
+            {"amount": 2, "currency_id": 2},
+        ]
+        rows = tools.computed_sum
+        model = Mock()
+        from unittest.mock import MagicMock
+
+        model.search.return_value = MagicMock()
+        model.search.return_value.__len__.return_value = 3
+        model.search.return_value.read = records.read
+        first = rows(model, [], "amount", "currency_id", 0, 1)
+        self.assertEqual(first["groups"], [{"by": {"currency_id": 1}, "value": 0.3}])
+        self.assertEqual(first["next_offset"], 1)
+        with (
+            patch.object(tools, "COMPUTED_LIMIT", 2),
+            self.assertRaises(ValidationError),
+        ):
+            rows(model, [], "amount", "currency_id", 0, 1)

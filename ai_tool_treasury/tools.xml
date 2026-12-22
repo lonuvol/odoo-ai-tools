@@ -1,29 +1,8 @@
 <odoo>
-  <record id="get_bank_transactions" model="ai.tool">
-    <field name="name">get_bank_transactions</field>
-    <field name="description">Bank statement lines, optionally only those not reconciled.</field>
-    <field name="function_name">_ai_get_bank_transactions</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
   <record id="suggest_reconciliation" model="ai.tool">
     <field name="name">suggest_reconciliation</field>
     <field name="description">Suggest exact partner and amount matches in company currency. Never reconciles.</field>
     <field name="function_name">_ai_suggest_reconciliation</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
-  <record id="get_bank_balances" model="ai.tool">
-    <field name="name">get_bank_balances</field>
-    <field name="description">Posted liquidity account balances through the specified date in company currency.</field>
-    <field name="function_name">_ai_get_bank_balances</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
-  <record id="get_cash_forecast" model="ai.tool">
-    <field name="name">get_cash_forecast</field>
-    <field name="description">Signed open receivables and payables by maturity month in company currency. Excludes unbooked flows.</field>
-    <field name="function_name">_ai_get_cash_forecast</field>
     <field name="kind">generic</field>
     <field name="model_id" ref="ai_tool.model_ai_tool" />
   </record>

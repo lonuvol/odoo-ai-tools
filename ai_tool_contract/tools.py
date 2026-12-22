@@ -3,12 +3,10 @@ from odoo.addons.ai_tool_business.common import (
     ID,
     NUM,
     PAGE,
-    PERIOD,
     TEXT,
     atomic_write,
     choice,
     page,
-    period,
     scoped,
     tool,
 )
@@ -18,21 +16,6 @@ from odoo.exceptions import ValidationError
 
 class AiTool(models.Model):
     _inherit = "ai.tool"
-
-    @tool("start end", **PERIOD, event=choice("invoice", "expiry"), offset=PAGE)
-    def _ai_get_contract_calendar(
-        self, company_id, start, end, event="invoice", offset=0
-    ):
-        """Next invoice or expiry dates of non-terminated contracts, not all future occurrences."""
-        key = {"invoice": "recurring_next_date", "expiry": "date_end"}[event]
-        return page(
-            scoped(self, company_id),
-            "contract.contract",
-            "name contract_type partner_id recurring_next_date date_end currency_id",
-            period(start, end, key) + [("is_terminated", "=", False)],
-            offset,
-            key + ",id",
-        )
 
     @tool("contract_id", contract_id=ID, offset=PAGE)
     def _ai_get_contract_history(self, company_id, contract_id, offset=0):

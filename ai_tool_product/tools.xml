@@ -20,13 +20,6 @@
     <field name="kind">generic</field>
     <field name="model_id" ref="ai_tool.model_ai_tool" />
   </record>
-  <record id="get_product_history" model="ai.tool">
-    <field name="name">get_product_history</field>
-    <field name="description">Purchase and sale order lines with prices in order currencies when those apps are installed.</field>
-    <field name="function_name">_ai_get_product_history</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
   <record id="create_product_category" model="ai.tool">
     <field name="name">create_product_category</field>
     <field name="description">Create a shared category after explicit approval. Review valuation settings in Odoo.</field>

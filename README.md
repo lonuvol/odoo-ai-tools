@@ -16,13 +16,60 @@ them. For MCP, install ai_oca_mcp and explicitly select tools on a server.
 
 ## Selecting a smaller MCP catalogue
 
-The optional [catalogue](ai_tool_business/catalog.py) defines 35 daily reads
+The optional [catalogue](ai_tool_business/catalog.py) defines 26 daily reads
 and four operations that can create records or files. Review each operation
 before enabling it. For read-only deployments use DAILY_READ alone.
-Add OPTIONAL_READ groups for contracts, loans, intercompany reporting or tax.
+Add OPTIONAL_READ groups for contracts or intercompany reporting.
 Use select_tools with a recordset from trusted add-ons, the chosen reads and
 the chosen writes. It rejects missing names, duplicates and ambiguous matches.
 No server configuration changes automatically.
+
+## Upgrading to 16.0.3
+
+Before switching branches or images, uninstall ai_tool_loan if present while
+its old code is still available. Keep account_loan installed. Back up first.
+Upgrade the remaining installed add-ons together and refresh the MCP server
+selection. Install ai_tool_read_multicompany and ai_tool_read_group. Review
+model and field permissions per company before replacing the old calls.
+The upgrade grants no permissions automatically.
+
+Use company_search_read for detail and read_group for totals. Include
+filter, order and grouping fields in the read permission. Use company currency
+for ledger balances. Resolve currency IDs through res.currency when allowed.
+Read Filters accepts a JSON array of mandatory AND conditions on a read-only
+policy. For example, `[["loan_state","=","posted"]]` restricts both tools.
+Apply mandatory filters for any former restriction that the caller must not
+override. These rules apply to the scoped tools only. Review raw OCA tools
+and any separately exposed workflows before granting access.
+
+| Removed tool | Generic equivalent |
+| --- | --- |
+| get_debt_summary | Sum account.loan.pending_principal_amount by currency_id where state is posted |
+| get_loan_schedule | Read account.loan.line for posted loan_state and date range. Sum principal_amount, interests_amount and payment_amount separately by currency_id. has_moves does not prove payment |
+| get_contract_calendar | Filter contract.contract by is_terminated false and a recurring_next_date or date_end range |
+| check_duplicate_invoice | Filter account.move by partner_id, move_type, non-cancelled state and ref with =ilike. Draft creation still checks duplicates when given a reference |
+| get_general_ledger | Read posted account.move.line by account_id and date in date order |
+| get_open_items | Read posted unreconciled receivable and payable lines. Sum amount_residual by account_id |
+| get_bank_transactions | Read account.bank.statement.line in date order with optional is_reconciled false |
+| get_bank_balances | Sum posted account.move.line.balance by account_id for account_type asset_cash up to the cutoff |
+| get_cash_forecast | Use open items filtered by date_maturity. Sum amount_residual by date_maturity:month and account_id |
+| get_vat_summary | Sum posted account.move.line.balance by nonempty tax_line_id within accounting dates |
+| get_vat_book | Read the same lines filtered to move_type in_invoice, out_invoice, in_refund and out_refund |
+| get_aeat_reports | Read the permitted l10n.es.aeat.modNNN.report model by year |
+| get_intrastat_summary | Read intrastat.product.declaration if installed and explicitly allowed |
+| get_product_history | Read sale.order.line and purchase.order.line separately by product_id excluding draft, sent and cancel |
+| get_stock_history | Read done stock.move by UTC date from midnight to the next exclusive midnight. Optionally filter is_inventory |
+| get_valuation_layers | Read stock.valuation.layer by product_id ordered by create_date desc |
+
+Posted journal items use parent_state equal to posted. Open items use
+account_type in asset_receivable and liability_payable and reconciled false.
+For non-stored amounts or currencies, sum accepts one currency relation as
+the group key and reads at most 5,000 matching records. Larger requests fail
+without a partial result. Narrow the date range or loan selection.
+
+Dedicated tools remain for operations such as draft validation, reconciliation
+suggestions, inventory adjustments, linked documents, hierarchical stock
+locations, ageing buckets and intercompany comparisons.
 
 ## Upgrading to 16.0.2
 
@@ -207,11 +254,9 @@ manager rights or restrict rights held through other groups.
 
 ### ai_tool_account
 
-Depends on ai_tool_business, account.
+Depends on ai_tool_security, account.
 
 - `create_invoice` **Write** Create a draft customer or vendor invoice. Use IDs from the selected company. Never posts or sends.
-- `check_duplicate_invoice` Check non-cancelled invoices for a matching reference before creating a draft.
-- `get_open_items` Open posted instalments and credits. Signed company-currency totals include all pages.
 - `validate_invoice_totals` Compare a draft total against the source document in invoice currency.
 - `update_draft_invoice` **Write** Write reference or dates to a draft only. Payment terms take precedence over manual due dates.
 - `duplicate_invoice` **Write** Create a new draft from an invoice. For a full credit note select a posted invoice and credit_note=true.
@@ -219,31 +264,29 @@ Depends on ai_tool_business, account.
 
 ### ai_tool_account_report
 
-Depends on ai_tool_business, account.
+Depends on ai_tool_security, account.
 
 - `get_financial_report` Posted account totals. Debit positive, credit negative. Balance sheet lists cumulative accounts before year-end allocation.
-- `get_general_ledger` Posted journal items by account in date order.
 - `compare_periods` Compare profit and loss for two periods in one company.
 - `get_aged_balances` Current open balances by maturity bucket in company currency, net of credits.
 
 ### ai_tool_business
 
-Depends on ai_tool.
+Depends on ai_tool and ai_tool_read.
 
 - `list_companies` List permitted companies. Confirm the company before writing.
 
 ### ai_tool_contract
 
-Depends on ai_tool_business, contract.
+Depends on ai_tool_security, contract.
 
-- `get_contract_calendar` Next invoice or expiry dates of non-terminated contracts, not all future occurrences.
 - `get_contract_history` Invoices linked through contract lines.
 - `simulate_contract_increase` Active contract lines and monthly run rate before tax. Simulation never changes prices.
 - `create_contract` **Write** Create an archived contract header for review. Add lines and activate manually in Odoo.
 
 ### ai_tool_document
 
-Depends on ai_tool_business, ai_tool_account.
+Depends on ai_tool_security, ai_tool_account.
 
 - `get_missing_invoice_documents` Vendor bills without a visible PDF, JPEG or PNG directly attached. Offset pages through all bills.
 - `get_invoice_documents` List invoice attachments and authenticated download paths. No public tokens.
@@ -258,31 +301,20 @@ Depends on ai_tool_document and ai_oca_mcp. Redacts file_base64 from the OCA MCP
 
 ### ai_tool_invoice_import
 
-Depends on ai_tool_business, ai_tool_document, account_invoice_import.
+Depends on ai_tool_security, ai_tool_document, account_invoice_import.
 
 - `analyze_invoice_document` Parse an existing Odoo document with installed OCA parsers. No OCR.
 - `import_vendor_bill` **Write** Import a checked document as a draft. Requires an existing matched supplier and matching total.
 
 ### ai_tool_l10n_es
 
-Depends on ai_tool_business, l10n_es_aeat.
+Depends on ai_tool_security, l10n_es_aeat.
 
-- `get_aeat_reports` Review existing Spanish returns and recorded errors. No filing or recalculation.
-- `get_vat_summary` Posted tax lines by tax, including withholdings. Signed accounting amounts, not a tax return.
-- `get_vat_book` Invoice tax journal lines by accounting date, including credit notes.
-- `get_intrastat_summary` Inspect existing Intrastat declarations if the optional module is installed.
 - `get_347_partner_summary` Partner amounts and validation flags from existing Spanish 347 declarations.
-
-### ai_tool_loan
-
-Depends on ai_tool_business, account_loan.
-
-- `get_loan_schedule` Scheduled instalments of posted loans. A booked entry does not prove payment.
-- `get_debt_summary` Outstanding principal of posted loans, grouped by currency.
 
 ### ai_tool_multicompany
 
-Depends on ai_tool_business, ai_tool_account_report, account_invoice_inter_company.
+Depends on ai_tool_security, ai_tool_account_report, account_invoice_inter_company.
 
 - `get_intercompany_invoices` Compare outgoing invoices with visible OCA-linked vendor bills. Missing links require review.
 - `compare_companies` Profit by allowed company in each local currency. No consolidation or FX conversion.
@@ -290,28 +322,24 @@ Depends on ai_tool_business, ai_tool_account_report, account_invoice_inter_compa
 
 ### ai_tool_partner
 
-Depends on ai_tool_business, contacts.
+Depends on ai_tool_security, contacts.
 
 - `create_partner` **Write** Create one contact in the selected company. Check for duplicates first.
 - `match_invoice_partner` Find visible partners by VAT number in the selected company.
 
 ### ai_tool_treasury
 
-Depends on ai_tool_business, account_payment_order, account_payment_return.
+Depends on ai_tool_security, account.
 
-- `get_bank_transactions` Bank statement lines, optionally only those not reconciled.
 - `suggest_reconciliation` Suggest exact partner and amount matches in company currency. Never reconciles.
-- `get_bank_balances` Posted liquidity account balances through the specified date in company currency.
-- `get_cash_forecast` Signed open receivables and payables by maturity month in company currency. Excludes unbooked flows.
 
 ### ai_tool_product
 
-Depends on ai_tool_business, stock.
+Depends on ai_tool_security, stock.
 
 - `create_product` **Write** Create a company-specific storable product. List price is in company currency.
 - `update_product` **Write** Change name, barcode or list price on a non-shared single-variant product.
 - `get_product_margin` Current cost and theoretical margin at list price per stock unit, excluding discounts.
-- `get_product_history` Purchase and sale order lines with prices in order currencies when those apps are installed.
 - `create_product_category` **Write** Create a shared category after explicit approval. Review valuation settings in Odoo.
 
 ### ai_tool_stock
@@ -322,7 +350,6 @@ Depends on ai_tool_product, stock.
 - `create_location` **Write** Create an internal location under a company warehouse or internal location.
 - `get_stock_by_location` On-hand, reserved and free stock by quant. Optional negative on-hand filter.
 - `get_stock_available` Current availability and forecast or historical on-hand at UTC day end.
-- `get_stock_history` Completed movements by UTC date, optionally only inventory adjustments.
 
 ### ai_tool_stock_inventory
 
@@ -347,7 +374,6 @@ Depends on ai_tool_stock.
 Depends on ai_tool_stock, stock_account.
 
 - `get_stock_valuation` Sum valuation layers through UTC day end. Current categories. Unit value is value divided by quantity, not a costing method.
-- `get_valuation_layers` Layer history with accounting entry, original and remaining quantity and value.
 - `get_stock_accounting_discrepancies` Compare real-time category layers to posted account balances using current account mappings. Investigate differences before acting.
 - `get_stock_rotation` Customer deliveries divided by mean opening and closing units. Dead stock has positive closing stock and no completed movements in the interval.
 

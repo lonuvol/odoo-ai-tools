@@ -30,6 +30,7 @@
         <group><field name="allow_read"/><field name="allow_group"/><field name="allow_create"/><field name="allow_write"/><field name="require_confirmation"/></group></group>
         <group>
           <field name="read_ids" domain="[('model_id','=',model_id)]" widget="many2many_tags" options="{'no_create':True}"/>
+          <field name="read_filters"/>
           <field name="create_ids" domain="[('model_id','=',model_id)]" widget="many2many_tags" options="{'no_create':True}"/>
           <field name="write_ids" domain="[('model_id','=',model_id)]" widget="many2many_tags" options="{'no_create':True}"/>
         </group>

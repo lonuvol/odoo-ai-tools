@@ -1,32 +1,4 @@
 <odoo>
-  <record id="get_aeat_reports" model="ai.tool">
-    <field name="name">get_aeat_reports</field>
-    <field name="description">Review existing Spanish returns and recorded errors. No filing or recalculation.</field>
-    <field name="function_name">_ai_get_aeat_reports</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
-  <record id="get_vat_summary" model="ai.tool">
-    <field name="name">get_vat_summary</field>
-    <field name="description">Posted tax lines by tax, including withholdings. Signed accounting amounts, not a tax return.</field>
-    <field name="function_name">_ai_get_vat_summary</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
-  <record id="get_vat_book" model="ai.tool">
-    <field name="name">get_vat_book</field>
-    <field name="description">Invoice tax journal lines by accounting date, including credit notes.</field>
-    <field name="function_name">_ai_get_vat_book</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
-  <record id="get_intrastat_summary" model="ai.tool">
-    <field name="name">get_intrastat_summary</field>
-    <field name="description">Inspect existing Intrastat declarations if the optional module is installed.</field>
-    <field name="function_name">_ai_get_intrastat_summary</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
   <record id="get_347_partner_summary" model="ai.tool">
     <field name="name">get_347_partner_summary</field>
     <field name="description">Partner amounts and validation flags from existing Spanish 347 declarations.</field>

@@ -6,13 +6,6 @@
     <field name="kind">generic</field>
     <field name="model_id" ref="ai_tool.model_ai_tool" />
   </record>
-  <record id="get_valuation_layers" model="ai.tool">
-    <field name="name">get_valuation_layers</field>
-    <field name="description">Layer history with accounting entry, original and remaining quantity and value.</field>
-    <field name="function_name">_ai_get_valuation_layers</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
   <record id="get_stock_accounting_discrepancies" model="ai.tool">
     <field name="name">get_stock_accounting_discrepancies</field>
     <field name="description">Compare real-time category layers to posted account balances using current account mappings. Investigate differences before acting.</field>

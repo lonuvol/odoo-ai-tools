@@ -3,17 +3,13 @@ from odoo.addons.ai_tool_business.common import (
     FLAG,
     ID,
     NUM,
-    PAGE,
     TEXT,
     atomic_write,
     check_draft,
-    choice,
     company,
     duplicates,
-    page,
     positive,
     scoped,
-    sums,
     tool,
 )
 from odoo.addons.ai_tool_business.tools import lookup
@@ -22,62 +18,6 @@ from odoo.exceptions import ValidationError
 
 class AiTool(models.Model):
     _inherit = "ai.tool"
-
-    @tool(
-        "partner_id ref",
-        partner_id=ID,
-        ref=TEXT,
-        move_type=choice("in_invoice", "out_invoice"),
-    )
-    def _ai_check_duplicate_invoice(
-        self, company_id, partner_id, ref, move_type="in_invoice"
-    ):
-        """Check non-cancelled invoices for a matching reference before creating a draft."""
-        env = scoped(self, company_id)
-        return {
-            "matches": duplicates(env, partner_id, move_type, ref).read(
-                ["name", "state", "amount_total", "currency_id"]
-            )
-        }
-
-    @tool(
-        side=choice("payable", "receivable", "both"),
-        overdue_only=FLAG,
-        partner_id=ID,
-        offset=PAGE,
-    )
-    def _ai_get_open_items(
-        self, company_id, side="both", overdue_only=False, partner_id=None, offset=0
-    ):
-        """Open posted instalments and credits. Signed company-currency totals include all pages."""
-        env = scoped(self, company_id)
-        types = {
-            "payable": ["liability_payable"],
-            "receivable": ["asset_receivable"],
-            "both": ["liability_payable", "asset_receivable"],
-        }[side]
-        domain = [
-            ("parent_state", "=", "posted"),
-            ("account_type", "in", types),
-            ("reconciled", "=", False),
-        ]
-        if partner_id:
-            domain.append(("partner_id", "=", positive(partner_id)))
-        if overdue_only:
-            domain.append(("date_maturity", "<", fields.Date.context_today(self)))
-        result = page(
-            env,
-            "account.move.line",
-            "partner_id move_id date_maturity account_id amount_residual",
-            domain,
-            offset,
-            "date_maturity,id",
-        )
-        result["balances"] = sums(
-            env, "account.move.line", domain, ["amount_residual"], ["account_id"]
-        )
-        result["currency"] = env.company.currency_id.name
-        return result
 
     @tool("invoice_id expected_total", invoice_id=ID, expected_total=NUM)
     def _ai_validate_invoice_totals(self, company_id, invoice_id, expected_total):

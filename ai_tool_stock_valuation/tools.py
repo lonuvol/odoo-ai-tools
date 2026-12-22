@@ -8,7 +8,6 @@ from odoo.addons.ai_tool_business.common import (
     PERIOD,
     TEXT,
     company,
-    page,
     positive,
     scoped,
     sums,
@@ -68,18 +67,6 @@ class AiTool(models.Model):
             "records": records[offset : offset + 50],
             "count": len(records),
         }
-
-    @tool("product_id", product_id=ID, offset=PAGE)
-    def _ai_get_valuation_layers(self, company_id, product_id, offset=0):
-        """Layer history with accounting entry, original and remaining quantity and value."""
-        return page(
-            scoped(self, company_id),
-            "stock.valuation.layer",
-            "create_date product_id quantity unit_cost value remaining_qty remaining_value currency_id stock_move_id account_move_id",
-            [("product_id", "=", positive(product_id))],
-            offset,
-            "create_date desc,id desc",
-        )
 
     @tool()
     def _ai_get_stock_accounting_discrepancies(self, company_id):

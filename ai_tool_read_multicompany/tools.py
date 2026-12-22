@@ -1,3 +1,5 @@
+import json
+
 from odoo import models
 from odoo.addons.ai_tool_business.common import ID, PAGE, TEXT, scoped, tool
 from odoo.addons.ai_tool_security.models import access, check_model, scope
@@ -28,8 +30,9 @@ def checked_filters(obj, allowed, filters):
             or not (
                 obj._fields[name].store
                 or (
-                    obj._fields[name].inherited
+                    obj._fields[name].related
                     and obj._fields[name].related_field.store
+                    and obj._fields[name].search
                 )
             )
         ):
@@ -63,8 +66,10 @@ def checked_filters(obj, allowed, filters):
     return domain
 
 
-def domain_for(obj, allowed, filters, any_of=None):
+def domain_for(obj, policy, allowed, filters, any_of=None):
     domain = scope(obj) + checked_filters(obj, allowed, filters)
+    if policy.read_filters:
+        domain += checked_filters(obj, allowed, json.loads(policy.read_filters))
     alternatives = checked_filters(obj, allowed, any_of)
     if alternatives:
         domain += ["|"] * (len(alternatives) - 1) + alternatives
@@ -138,7 +143,7 @@ class AiTool(models.Model):
     ):
         """Read selected fields via OCA. All domain filters and at least one any_of filter when provided. Order by one stored field. Relations return IDs."""
         env = scoped(self, company_id)
-        obj, _policy, allowed = access(env, model, "read")
+        obj, policy, allowed = access(env, model, "read")
         bounds(limit, offset)
         if (
             not isinstance(fields, list)
@@ -151,18 +156,23 @@ class AiTool(models.Model):
         if (
             len(bits) not in (1, 2)
             or bits[0] not in allowed
-            or not obj._fields[bits[0]].store
+            or not (obj._fields[bits[0]].store or obj._fields[bits[0]].inherited)
             or obj._fields[bits[0]].type == "many2one"
             or (len(bits) == 2 and bits[1].lower() not in ("asc", "desc"))
         ):
             raise AccessError("Order by a permitted stored scalar field")
         result = env["ir.model"]._ai_search_read(
             model,
-            domain_for(obj, allowed, domain, any_of),
+            domain_for(obj, policy, allowed, domain, any_of),
             fields,
             limit,
             offset,
-            " ".join(bits),
+            " ".join(bits)
+            + (
+                (", id desc" if bits[-1].lower() == "desc" else ", id")
+                if bits[0] != "id"
+                else ""
+            ),
         )
         result["next_offset"] = offset + limit if result["has_more"] else None
         return result

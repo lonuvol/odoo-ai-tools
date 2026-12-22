@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal
 
 from odoo import models
 from odoo.addons.ai_tool_business.common import ID, PAGE, TEXT, choice, scoped, tool
@@ -10,6 +11,28 @@ from odoo.addons.ai_tool_read_multicompany.tools import (
 )
 from odoo.addons.ai_tool_security.models import access
 from odoo.exceptions import AccessError, ValidationError
+
+
+COMPUTED_LIMIT = 5000
+
+
+def computed_sum(obj, filters, measure, key, offset, limit):
+    """Sum readable numeric values without truncating the source records."""
+    records = obj.search(filters, order="id", limit=COMPUTED_LIMIT + 1)
+    if len(records) > COMPUTED_LIMIT:
+        raise ValidationError("Over 5000 computed rows. Narrow the domain.")
+    totals = {}
+    for row in records.read([measure, key], load=None):
+        value = row[key]
+        totals[value] = totals.get(value, Decimal(0)) + Decimal(str(row[measure] or 0))
+    groups = sorted(totals)
+    return {
+        "groups": [
+            {"by": {key: k}, "value": float(totals[k])}
+            for k in groups[offset : offset + limit]
+        ],
+        "next_offset": offset + limit if len(groups) > offset + limit else None,
+    }
 
 
 class AiTool(models.Model):
@@ -36,14 +59,32 @@ class AiTool(models.Model):
         offset=0,
         limit=50,
     ):
-        """Aggregate allowed stored fields. Group by up to three fields, using date:month or date:year for dates. Keep currencies and units separate."""
+        """Aggregate stored fields or sum computed amounts by currency for up to 5000 rows. Group by up to three fields, using date:month or date:year for dates. Keep currencies and units separate."""
         env = scoped(self, company_id)
-        obj, _policy, allowed = access(env, model, "group")
+        obj, policy, allowed = access(env, model, "group")
         bounds(limit, offset)
-        filters = domain_for(obj, allowed, domain)
+        filters = domain_for(obj, policy, allowed, domain)
         keys = [] if group_by is None else group_by
         if not isinstance(keys, list) or len(keys) > 3:
             raise ValidationError("Up to three grouping fields")
+        # Currency may be a non-stored related field, as on loan instalments.
+        if (
+            operation == "sum"
+            and len(keys) == 1
+            and keys[0] in allowed
+            and measure in allowed
+            and measure != "id"
+            and measure != keys[0]
+        ):
+            currency = obj._fields[keys[0]]
+            amount = obj._fields[measure]
+            if (
+                currency.type == "many2one"
+                and currency.comodel_name == "res.currency"
+                and amount.type in ("float", "monetary", "integer")
+                and (not currency.store or not amount.store)
+            ):
+                return computed_sum(obj, filters, measure, keys[0], offset, limit)
         columns = []
         for key in keys:
             name, sep, interval = key.partition(":")

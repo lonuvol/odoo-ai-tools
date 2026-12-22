@@ -1,33 +1,24 @@
 """Explicit MCP selections. Importing this module never enables any tool."""
 
 DAILY_READ = (
-    "check_duplicate_invoice",
     "company_search_read",
     "compare_inventory",
     "compare_periods",
     "compare_warehouse_stock",
     "get_aged_balances",
     "get_allowed_fields",
-    "get_bank_balances",
-    "get_bank_transactions",
-    "get_cash_forecast",
     "get_financial_report",
-    "get_general_ledger",
     "get_invoice_documents",
     "get_missing_invoice_documents",
-    "get_open_items",
     "get_picking_details",
-    "get_product_history",
     "get_product_margin",
     "get_stock_accounting_discrepancies",
     "get_stock_available",
     "get_stock_by_location",
     "get_stock_counterparts",
-    "get_stock_history",
     "get_stock_packaging",
     "get_stock_rotation",
     "get_stock_valuation",
-    "get_valuation_layers",
     "identify_invoice_company",
     "list_allowed_models",
     "list_companies",
@@ -45,20 +36,17 @@ DAILY_WRITE = (
 )
 OPTIONAL_READ = {
     "contracts": (
-        "get_contract_calendar",
         "get_contract_history",
         "simulate_contract_increase",
     ),
-    "loans": ("get_loan_schedule", "get_debt_summary"),
     "intercompany": (
         "compare_companies",
         "get_intercompany_balances",
         "get_intercompany_invoices",
     ),
-    "tax": ("get_intrastat_summary", "get_vat_book", "get_vat_summary"),
 }
 # Available for separate review on the server. Never enable automatically.
-OTHER_READ = ("get_347_partner_summary", "get_aeat_reports")
+OTHER_READ = ("get_347_partner_summary",)
 OTHER_WRITE = (
     "apply_inventory_adjustment",
     "attach_invoice_document",

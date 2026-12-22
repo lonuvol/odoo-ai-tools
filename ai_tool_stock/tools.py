@@ -6,7 +6,6 @@ from odoo.addons.ai_tool_business.common import (
     FLAG,
     ID,
     PAGE,
-    PERIOD,
     TEXT,
     atomic_write,
     company,
@@ -179,23 +178,3 @@ class AiTool(models.Model):
             "outgoing": p.outgoing_qty,
             "unit": p.uom_id.name,
         }
-
-    @tool("start end", **PERIOD, product_id=ID, inventory_only=FLAG, offset=PAGE)
-    def _ai_get_stock_history(
-        self, company_id, start, end, product_id=None, inventory_only=False, offset=0
-    ):
-        """Completed movements by UTC date, optionally only inventory adjustments."""
-        env = scoped(self, company_id)
-        domain = dates(start, end) + [("state", "=", "done")]
-        if product_id:
-            domain.append(("product_id", "=", positive(product_id)))
-        if inventory_only:
-            domain.append(("is_inventory", "=", True))
-        return page(
-            env,
-            "stock.move",
-            "date reference product_id product_qty location_id location_dest_id picking_id is_inventory",
-            domain,
-            offset,
-            "date desc,id desc",
-        )
