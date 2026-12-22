@@ -1,0 +1,9 @@
+<odoo>
+  <record id="get_stock_packaging" model="ai.tool">
+    <field name="name">get_stock_packaging</field>
+    <field name="description">Convert stock units to full packages and secondary units. Includes unit weight, volume and returnable deposit products.</field>
+    <field name="function_name">_ai_get_stock_packaging</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>

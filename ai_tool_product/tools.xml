@@ -1,0 +1,51 @@
+<odoo>
+  <record id="search_products" model="ai.tool">
+    <field name="name">search_products</field>
+    <field name="description">Search product variants by name, internal reference or barcode.</field>
+    <field name="function_name">_ai_search_products</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="create_product" model="ai.tool">
+    <field name="name">create_product</field>
+    <field name="description">Create a company-specific storable product. List price is in company currency.</field>
+    <field name="function_name">_ai_create_product</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="update_product" model="ai.tool">
+    <field name="name">update_product</field>
+    <field name="description">Change name, barcode or list price on a non-shared single-variant product.</field>
+    <field name="function_name">_ai_update_product</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_product_margin" model="ai.tool">
+    <field name="name">get_product_margin</field>
+    <field name="description">Current cost and theoretical margin at list price per stock unit, excluding discounts.</field>
+    <field name="function_name">_ai_get_product_margin</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_product_history" model="ai.tool">
+    <field name="name">get_product_history</field>
+    <field name="description">Purchase and sale order lines with prices in order currencies when those apps are installed.</field>
+    <field name="function_name">_ai_get_product_history</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="list_product_categories" model="ai.tool">
+    <field name="name">list_product_categories</field>
+    <field name="description">List shared product categories.</field>
+    <field name="function_name">_ai_list_product_categories</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="create_product_category" model="ai.tool">
+    <field name="name">create_product_category</field>
+    <field name="description">Create a shared category after explicit approval. Review valuation settings in Odoo.</field>
+    <field name="function_name">_ai_create_product_category</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>

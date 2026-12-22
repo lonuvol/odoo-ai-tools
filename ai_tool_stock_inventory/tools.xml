@@ -1,0 +1,23 @@
+<odoo>
+  <record id="get_inventory_sheet" model="ai.tool">
+    <field name="name">get_inventory_sheet</field>
+    <field name="description">Generate a private count sheet for one exact location. Use the authenticated URL. Fill counted only. Blank means skip.</field>
+    <field name="function_name">_ai_get_inventory_sheet</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="compare_inventory" model="ai.tool">
+    <field name="name">compare_inventory</field>
+    <field name="description">Import counts for preview only. Estimated impact uses current product cost. Review every page before approval.</field>
+    <field name="function_name">_ai_compare_inventory</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="apply_inventory_adjustment" model="ai.tool">
+    <field name="name">apply_inventory_adjustment</field>
+    <field name="description">Post the explicitly approved count sheet. This changes stock and can generate accounting entries.</field>
+    <field name="function_name">_ai_apply_inventory_adjustment</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>

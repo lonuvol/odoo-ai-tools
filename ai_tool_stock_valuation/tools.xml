@@ -1,0 +1,30 @@
+<odoo>
+  <record id="get_stock_valuation" model="ai.tool">
+    <field name="name">get_stock_valuation</field>
+    <field name="description">Sum valuation layers through UTC day end. Current categories. Unit value is value divided by quantity, not a costing method.</field>
+    <field name="function_name">_ai_get_stock_valuation</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_valuation_layers" model="ai.tool">
+    <field name="name">get_valuation_layers</field>
+    <field name="description">Layer history with accounting entry, original and remaining quantity and value.</field>
+    <field name="function_name">_ai_get_valuation_layers</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_stock_accounting_discrepancies" model="ai.tool">
+    <field name="name">get_stock_accounting_discrepancies</field>
+    <field name="description">Compare real-time category layers to posted account balances using current account mappings. Investigate differences before acting.</field>
+    <field name="function_name">_ai_get_stock_accounting_discrepancies</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_stock_rotation" model="ai.tool">
+    <field name="name">get_stock_rotation</field>
+    <field name="description">Customer deliveries divided by mean opening and closing units. Dead stock has positive closing stock and no completed movements in the interval.</field>
+    <field name="function_name">_ai_get_stock_rotation</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>

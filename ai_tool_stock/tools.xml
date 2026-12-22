@@ -1,0 +1,51 @@
+<odoo>
+  <record id="list_warehouses" model="ai.tool">
+    <field name="name">list_warehouses</field>
+    <field name="description">Warehouses, stock locations and operation type IDs.</field>
+    <field name="function_name">_ai_list_warehouses</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="list_locations" model="ai.tool">
+    <field name="name">list_locations</field>
+    <field name="description">List warehouse and internal locations.</field>
+    <field name="function_name">_ai_list_locations</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="create_warehouse" model="ai.tool">
+    <field name="name">create_warehouse</field>
+    <field name="description">Create a warehouse and its standard routes immediately after approval.</field>
+    <field name="function_name">_ai_create_warehouse</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="create_location" model="ai.tool">
+    <field name="name">create_location</field>
+    <field name="description">Create an internal location under a company warehouse or internal location.</field>
+    <field name="function_name">_ai_create_location</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_stock_by_location" model="ai.tool">
+    <field name="name">get_stock_by_location</field>
+    <field name="description">On-hand, reserved and free stock by quant. Optional negative on-hand filter.</field>
+    <field name="function_name">_ai_get_stock_by_location</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_stock_available" model="ai.tool">
+    <field name="name">get_stock_available</field>
+    <field name="description">Current availability and forecast or historical on-hand at UTC day end.</field>
+    <field name="function_name">_ai_get_stock_available</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_stock_history" model="ai.tool">
+    <field name="name">get_stock_history</field>
+    <field name="description">Completed movements by UTC date, optionally only inventory adjustments.</field>
+    <field name="function_name">_ai_get_stock_history</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>

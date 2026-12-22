@@ -1,0 +1,15 @@
+<odoo>
+    <record id="group_valuation_reader" model="res.groups">
+        <field name="name">Stock valuation layers (read only)</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="valuation_reader_access" model="ir.model.access">
+        <field name="name">Stock valuation layer reader</field>
+        <field name="group_id" ref="group_valuation_reader"/>
+        <field name="model_id" ref="stock_account.model_stock_valuation_layer"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

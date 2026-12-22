@@ -16,6 +16,9 @@ them. For MCP, install ai_oca_mcp and explicitly select tools on a server.
 
 | Area | Additional OCA source |
 | --- | --- |
+| Stock packaging and secondary units | OCA/product-attribute |
+| Intercompany stock | OCA/multi-company |
+| Inventory sheets | Python openpyxl |
 | Contracts | OCA/contract |
 | Loans | OCA/account-financial-tools |
 | Optional structured vendor bill import | OCA/edi |
@@ -76,6 +79,53 @@ available for OCA parser integrations.
    attachment. A duplicate reference or identical visible attachment in the
    company blocks creation. Review existing records before retrying.
    The caller must be trusted to create vendor bills and attachments.
+
+## Inventory and warehouses
+
+The product and stock tools use Odoo 16 stock units. Stock actions may create
+accounting entries. Expose read tools first and enable each write separately.
+The optional **Stock valuation layers (read only)** group grants read access
+to valuation layers subject to Odoo company rules. It does not grant inventory
+manager rights or restrict rights held through other groups.
+
+### Physical count
+
+1. List warehouses and internal locations. Choose a company and one exact location.
+   Generate a sheet with get_inventory_sheet. Download it from the authenticated
+   Odoo URL as XLSX or comma-separated UTF-8 CSV. Each page contains up to 2,000
+   quants. Generate all pages before counting. Stock users in the same company
+   can read stored sheets. Remove old sheets under your retention policy.
+2. Fill only counted. Blank cells are skipped and zero is a count. Keep identifiers,
+   expected stock, headers and location unchanged. For a new untracked product
+   without a quant, add a row with company_id, location_id, product_id, quant_id
+   zero, expected zero and the counted units. Use Odoo for new lots, third-party
+   stock and conflicting counts.
+3. Send filename and file_base64 (up to 5 MB) to compare_inventory. Review
+   differences in pages of 50. Estimated impact uses the current product cost,
+   so the posted valuation may differ. Use ai_tool_document_mcp to redact file
+   payloads from OCA MCP logs when using that transport.
+4. Only an inventory manager should enable apply_inventory_adjustment. Obtain
+   explicit human approval for the location, quantities and effect. Supply the
+   same sheet, the preview's sha256 as reviewed_sha256 and confirm=true. The tool
+   checks the file and current quantities again. The confirmation flag is a
+   client assertion. Enforce independent human approval in the client or keep
+   execution disabled and post in Odoo.
+
+### Operations and reporting
+
+- Warehouse and location creation are immediate. Product categories are shared.
+  Review routes, accounting settings and units in Odoo.
+- Receipts, deliveries and internal transfers start as drafts. Validation runs
+  the Odoo workflow for a fully available, untracked transfer. Use Odoo for
+  partial transfers, tracked products and extra wizards. Returns can reserve
+  stock. Scrap is a draft unless execute=true.
+- Intercompany preparation creates an outgoing draft. Configure OCA counterpart
+  policies before validation. A missing visible counterpart can reflect record rules.
+- Historical quantities use Odoo stock context. Valuation sums valuation layers by
+  creation time through UTC day end using current categories. Ledger comparisons
+  use current automatic valuation account mappings. Rotation uses deliveries
+  divided by mean opening and closing quantities. Dead stock has a positive
+  closing balance and no completed moves during the period.
 
 ## Tools
 
@@ -182,5 +232,71 @@ Depends on ai_tool_business, account_payment_order, account_payment_return.
 - `get_cash_forecast` Signed open receivables and payables by maturity month in company currency. Excludes unbooked flows.
 - `get_payment_orders` Review payment orders without executing them.
 - `get_payment_returns` Review returned payments.
+
+### ai_tool_product
+
+Depends on ai_tool_business, stock.
+
+- `search_products` Search product variants by name, internal reference or barcode.
+- `create_product` **Write** Create a company-specific storable product. List price is in company currency.
+- `update_product` **Write** Change name, barcode or list price on a non-shared single-variant product.
+- `get_product_margin` Current cost and theoretical margin at list price per stock unit, excluding discounts.
+- `get_product_history` Purchase and sale order lines with prices in order currencies when those apps are installed.
+- `list_product_categories` List shared product categories.
+- `create_product_category` **Write** Create a shared category after explicit approval. Review valuation settings in Odoo.
+
+### ai_tool_stock
+
+Depends on ai_tool_product, stock.
+
+- `list_warehouses` Warehouses, stock locations and operation type IDs.
+- `list_locations` List warehouse and internal locations.
+- `create_warehouse` **Write** Create a warehouse and its standard routes immediately after approval.
+- `create_location` **Write** Create an internal location under a company warehouse or internal location.
+- `get_stock_by_location` On-hand, reserved and free stock by quant. Optional negative on-hand filter.
+- `get_stock_available` Current availability and forecast or historical on-hand at UTC day end.
+- `get_stock_history` Completed movements by UTC date, optionally only inventory adjustments.
+
+### ai_tool_stock_inventory
+
+Depends on ai_tool_stock.
+
+- `get_inventory_sheet` **Write** Generate a private count sheet for one exact location. Use the authenticated URL. Fill counted only. Blank means skip.
+- `compare_inventory` Import counts for preview only. Estimated impact uses current product cost. Review every page before approval.
+- `apply_inventory_adjustment` **Write** Post the explicitly approved count sheet. This changes stock and can generate accounting entries.
+
+### ai_tool_stock_picking
+
+Depends on ai_tool_stock.
+
+- `create_stock_picking` **Write** Draft a receipt or delivery with partner, or an internal transfer with two internal locations. Stock units only.
+- `list_pending_transfers` List open receipts, deliveries and internal transfers.
+- `get_picking_details` Review picking, quantities, units and locations before validation.
+- `validate_picking` **Write** Execute all quantities after explicit approval. Stock, accounting and OCA counterpart operations may follow. Complex operations require Odoo.
+- `create_return` **Write** Prepare a full return for the remaining quantities. May reserve stock. Does not validate the return.
+- `create_scrap` **Write** Prepare scrap for untracked goods. execute=true posts an approved loss immediately.
+
+### ai_tool_stock_valuation
+
+Depends on ai_tool_stock, stock_account.
+
+- `get_stock_valuation` Sum valuation layers through UTC day end. Current categories. Unit value is value divided by quantity, not a costing method.
+- `get_valuation_layers` Layer history with accounting entry, original and remaining quantity and value.
+- `get_stock_accounting_discrepancies` Compare real-time category layers to posted account balances using current account mappings. Investigate differences before acting.
+- `get_stock_rotation` Customer deliveries divided by mean opening and closing units. Dead stock has positive closing stock and no completed movements in the interval.
+
+### ai_tool_stock_packaging
+
+Depends on ai_tool_stock, product_secondary_unit, product_packaging_container_deposit.
+
+- `get_stock_packaging` Convert stock units to full packages and secondary units. Includes unit weight, volume and returnable deposit products.
+
+### ai_tool_stock_intercompany
+
+Depends on ai_tool_stock_picking, stock_intercompany_bidirectional.
+
+- `prepare_intercompany_transfer` **Write** Draft a delivery to another allowed company. OCA manages counterparts on validation.
+- `get_stock_counterparts` Compare completed intercompany deliveries with visible OCA counterpart receipts.
+- `compare_warehouse_stock` Compare a shared product across warehouses of all allowed companies.
 
 License AGPL-3.0.

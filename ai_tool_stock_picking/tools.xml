@@ -1,0 +1,44 @@
+<odoo>
+  <record id="create_stock_picking" model="ai.tool">
+    <field name="name">create_stock_picking</field>
+    <field name="description">Draft a receipt or delivery with partner, or an internal transfer with two internal locations. Stock units only.</field>
+    <field name="function_name">_ai_create_stock_picking</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="list_pending_transfers" model="ai.tool">
+    <field name="name">list_pending_transfers</field>
+    <field name="description">List open receipts, deliveries and internal transfers.</field>
+    <field name="function_name">_ai_list_pending_transfers</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="get_picking_details" model="ai.tool">
+    <field name="name">get_picking_details</field>
+    <field name="description">Review picking, quantities, units and locations before validation.</field>
+    <field name="function_name">_ai_get_picking_details</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="validate_picking" model="ai.tool">
+    <field name="name">validate_picking</field>
+    <field name="description">Execute all quantities after explicit approval. Stock, accounting and OCA counterpart operations may follow. Complex operations require Odoo.</field>
+    <field name="function_name">_ai_validate_picking</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="create_return" model="ai.tool">
+    <field name="name">create_return</field>
+    <field name="description">Prepare a full return for the remaining quantities. May reserve stock. Does not validate the return.</field>
+    <field name="function_name">_ai_create_return</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+  <record id="create_scrap" model="ai.tool">
+    <field name="name">create_scrap</field>
+    <field name="description">Prepare scrap for untracked goods. execute=true posts an approved loss immediately.</field>
+    <field name="function_name">_ai_create_scrap</field>
+    <field name="kind">generic</field>
+    <field name="model_id" ref="ai_tool.model_ai_tool" />
+  </record>
+</odoo>
