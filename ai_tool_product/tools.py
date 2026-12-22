@@ -33,39 +33,6 @@ def category(env, key):
 class AiTool(models.Model):
     _inherit = "ai.tool"
 
-    @tool(text=TEXT, offset=PAGE)
-    def _ai_search_products(self, company_id, text="", offset=0):
-        """Search product variants by name, internal reference or barcode."""
-        env = scoped(self, company_id)
-        if type(offset) != int or offset < 0:
-            raise ValidationError("Invalid offset")
-        domain = [("company_id", "in", [False, company_id])]
-        if text:
-            domain += [
-                "|",
-                "|",
-                ("name", "ilike", text),
-                ("default_code", "ilike", text),
-                ("barcode", "=", text),
-            ]
-        return {
-            "products": env["product.product"].search_read(
-                domain,
-                [
-                    "name",
-                    "default_code",
-                    "barcode",
-                    "categ_id",
-                    "uom_id",
-                    "type",
-                    "company_id",
-                ],
-                offset=offset,
-                limit=50,
-                order="id",
-            )
-        }
-
     @tool(
         "name reference",
         name=TEXT,
@@ -167,17 +134,6 @@ class AiTool(models.Model):
                     "id desc",
                 )
         return result
-
-    @tool(offset=PAGE)
-    def _ai_list_product_categories(self, company_id, offset=0):
-        """List shared product categories."""
-        if type(offset) != int or offset < 0:
-            raise ValidationError("Invalid offset")
-        return {
-            "categories": scoped(self, company_id)["product.category"].search_read(
-                [], ["complete_name", "parent_id"], limit=50, offset=offset
-            )
-        }
 
     @tool("name confirm", name=TEXT, parent_id=ID, confirm=FLAG)
     @atomic_write

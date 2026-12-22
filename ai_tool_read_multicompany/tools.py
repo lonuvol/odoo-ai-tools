@@ -12,12 +12,12 @@ def bounds(limit, offset):
         raise ValidationError("Limit must be 1..100 and offset nonnegative")
 
 
-def domain_for(obj, allowed, filters):
-    domain = scope(obj)
+def checked_filters(obj, allowed, filters):
+    domain = []
     if filters is None:
         return domain
     if not isinstance(filters, list) or len(filters) > 20:
-        raise ValidationError("Expected up to 20 AND filters")
+        raise ValidationError("Expected up to 20 filters per group")
     for item in filters:
         if not isinstance(item, list) or len(item) != 3:
             raise ValidationError("Use [field, operator, value]")
@@ -25,7 +25,13 @@ def domain_for(obj, allowed, filters):
         if (
             not isinstance(name, str)
             or name not in allowed
-            or not obj._fields[name].store
+            or not (
+                obj._fields[name].store
+                or (
+                    obj._fields[name].inherited
+                    and obj._fields[name].related_field.store
+                )
+            )
         ):
             raise AccessError("Filter field not available")
         if op not in (
@@ -54,6 +60,14 @@ def domain_for(obj, allowed, filters):
         ):
             raise ValidationError("Filter relations using numeric IDs only")
         domain.append((name, op, val))
+    return domain
+
+
+def domain_for(obj, allowed, filters, any_of=None):
+    domain = scope(obj) + checked_filters(obj, allowed, filters)
+    alternatives = checked_filters(obj, allowed, any_of)
+    if alternatives:
+        domain += ["|"] * (len(alternatives) - 1) + alternatives
     return domain
 
 
@@ -106,14 +120,23 @@ class AiTool(models.Model):
         model=TEXT,
         fields=STRINGS,
         domain=FILTERS,
+        any_of=FILTERS,
         limit=ID,
         offset=PAGE,
         order=TEXT,
     )
     def _ai_company_search_read(
-        self, company_id, model, fields, domain=None, limit=50, offset=0, order="id"
+        self,
+        company_id,
+        model,
+        fields,
+        domain=None,
+        limit=50,
+        offset=0,
+        order="id",
+        any_of=None,
     ):
-        """Read selected fields via OCA. AND filters only. Order by one stored field. Relations return IDs."""
+        """Read selected fields via OCA. All domain filters and at least one any_of filter when provided. Order by one stored field. Relations return IDs."""
         env = scoped(self, company_id)
         obj, _policy, allowed = access(env, model, "read")
         bounds(limit, offset)
@@ -135,7 +158,7 @@ class AiTool(models.Model):
             raise AccessError("Order by a permitted stored scalar field")
         result = env["ir.model"]._ai_search_read(
             model,
-            domain_for(obj, allowed, domain),
+            domain_for(obj, allowed, domain, any_of),
             fields,
             limit,
             offset,

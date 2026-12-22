@@ -27,18 +27,4 @@
     <field name="kind">generic</field>
     <field name="model_id" ref="ai_tool.model_ai_tool" />
   </record>
-  <record id="get_payment_orders" model="ai.tool">
-    <field name="name">get_payment_orders</field>
-    <field name="description">Review payment orders without executing them.</field>
-    <field name="function_name">_ai_get_payment_orders</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
-  <record id="get_payment_returns" model="ai.tool">
-    <field name="name">get_payment_returns</field>
-    <field name="description">Review returned payments.</field>
-    <field name="function_name">_ai_get_payment_returns</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
 </odoo>

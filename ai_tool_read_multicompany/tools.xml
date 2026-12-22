@@ -15,7 +15,7 @@
   </record>
   <record id="company_search_read" model="ai.tool">
     <field name="name">company_search_read</field>
-    <field name="description">Read selected fields via OCA. AND filters only. Order by one stored field. Relations return IDs.</field>
+    <field name="description">Read selected fields via OCA. All domain filters and at least one any_of filter when provided. Order by one stored field. Relations return IDs.</field>
     <field name="function_name">_ai_company_search_read</field>
     <field name="kind">generic</field>
     <field name="model_id" ref="ai_tool.model_ai_tool" />

@@ -1,6 +1,6 @@
 {
     "name": "AI Tool - Read Multicompany",
-    "version": "16.0.1.0.0",
+    "version": "16.0.2.0.0",
     "author": "lonuvol",
     "website": "https://github.com/lonuvol/odoo-ai-tools",
     "license": "AGPL-3",

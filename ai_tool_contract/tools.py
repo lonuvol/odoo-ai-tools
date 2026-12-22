@@ -9,7 +9,6 @@ from odoo.addons.ai_tool_business.common import (
     choice,
     page,
     period,
-    positive,
     scoped,
     tool,
 )
@@ -19,18 +18,6 @@ from odoo.exceptions import ValidationError
 
 class AiTool(models.Model):
     _inherit = "ai.tool"
-
-    @tool(offset=PAGE, partner_id=ID)
-    def _ai_list_contracts(self, company_id, offset=0, partner_id=None):
-        """List contracts, recurrence and next invoice dates."""
-        domain = [("partner_id", "=", positive(partner_id))] if partner_id else []
-        return page(
-            scoped(self, company_id),
-            "contract.contract",
-            "name contract_type partner_id date_start date_end recurring_next_date recurring_rule_type recurring_interval currency_id is_terminated",
-            domain,
-            offset,
-        )
 
     @tool("start end", **PERIOD, event=choice("invoice", "expiry"), offset=PAGE)
     def _ai_get_contract_calendar(

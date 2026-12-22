@@ -1,11 +1,4 @@
 <odoo>
-  <record id="list_contracts" model="ai.tool">
-    <field name="name">list_contracts</field>
-    <field name="description">List contracts, recurrence and next invoice dates.</field>
-    <field name="function_name">_ai_list_contracts</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
   <record id="get_contract_calendar" model="ai.tool">
     <field name="name">get_contract_calendar</field>
     <field name="description">Next invoice or expiry dates of non-terminated contracts, not all future occurrences.</field>

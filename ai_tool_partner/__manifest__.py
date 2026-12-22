@@ -1,9 +1,9 @@
 {
     "name": "AI Tool - Partner",
-    "version": "16.0.1.1.0",
+    "version": "16.0.2.0.0",
     "author": "lonuvol",
     "website": "https://github.com/lonuvol/odoo-ai-tools",
     "license": "AGPL-3",
-    "depends": ["ai_tool_business", "contacts"],
+    "depends": ["ai_tool_security", "contacts"],
     "data": ["tools.xml"],
 }

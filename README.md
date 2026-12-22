@@ -24,14 +24,41 @@ Use select_tools with a recordset from trusted add-ons, the chosen reads and
 the chosen writes. It rejects missing names, duplicates and ambiguous matches.
 No server configuration changes automatically.
 
-The daily profile uses company_search_read and read_group for simple lists.
-Keep the individual list tools available for installations without OCA reads
-or workflows requiring their specific filters and output. Model access and
-tool publication must be configured separately.
+## Upgrading to 16.0.2
 
-## Optional generic tools
+OCA ai_tool_read is now required by ai_tool_business. The specialised
+add-ons also load ai_tool_security. Make both available before upgrading
+the installed add-ons together. Install ai_tool_read_multicompany for
+company_search_read and ai_tool_read_group for totals. Review server
+selections and policies after upgrading. No model grants are added by the
+upgrade. Existing MCP clients need to refresh their tool list.
 
-Install ai_tool_security with OCA ai_tool_read. In AI → Configuration →
+Ten former tools are removed. Use company_search_read with explicit fields
+and the following models and filters. Results use records and relation IDs.
+Use get_allowed_fields first. Binary and x2many fields are excluded. For
+invoice lines query account.move.line by move_id. Shared records can appear
+where company scope and record rules allow them.
+
+| Former tool | Model and suggested filters |
+| --- | --- |
+| query_business_records | Choose an allowed model and filter by id or permitted text fields |
+| search_products | product.product with any_of on name, default_code and barcode |
+| list_product_categories | product.category |
+| list_warehouses | stock.warehouse |
+| list_locations | stock.location with usage in internal and view |
+| list_pending_transfers | stock.picking with state not in done and cancel, ordered by scheduled_date |
+| list_contracts | contract.contract with optional partner_id |
+| list_loans | account.loan with state equal to posted |
+| get_payment_orders | account.payment.order |
+| get_payment_returns | payment.return with inclusive date bounds |
+
+All domain filters must match. When any_of is provided and nonempty,
+at least one of its filters must also match. Each group accepts up to
+20 filters. The company restriction always applies outside both groups.
+
+## Generic access and optional changes
+
+In AI → Configuration →
 Model Permissions, create a rule per internal user, company and model.
 Enable Read and select fields. Grant Aggregate, Create and Update separately.
 Odoo access rights and record rules still apply. Without a rule access is denied.
@@ -58,7 +85,10 @@ Changed values, stale records and reused requests require a new preview.
 Field flags ai_no_read, ai_sensitive, ai_no_create, ai_no_write and
 ai_require_confirmation further restrict generic access. Review specialised
 tools and raw OCA tools separately. They do not inherit the model permission
-list. Existing business tools can still run without the optional modules.
+list. The shared page and sums helpers check OCA exclusions for report
+fields and filter paths. Dedicated workflows still need individual review.
+Installing read support does not force a preliminary search before each
+specialised operation.
 
 | Area | Additional OCA source |
 | --- | --- |
@@ -179,7 +209,6 @@ manager rights or restrict rights held through other groups.
 
 Depends on ai_tool_business, account.
 
-- `query_business_records` Read records in one company, including shared contacts. Filter by ID or text.
 - `create_invoice` **Write** Create a draft customer or vendor invoice. Use IDs from the selected company. Never posts or sends.
 - `check_duplicate_invoice` Check non-cancelled invoices for a matching reference before creating a draft.
 - `get_open_items` Open posted instalments and credits. Signed company-currency totals include all pages.
@@ -207,7 +236,6 @@ Depends on ai_tool.
 
 Depends on ai_tool_business, contract.
 
-- `list_contracts` List contracts, recurrence and next invoice dates.
 - `get_contract_calendar` Next invoice or expiry dates of non-terminated contracts, not all future occurrences.
 - `get_contract_history` Invoices linked through contract lines.
 - `simulate_contract_increase` Active contract lines and monthly run rate before tax. Simulation never changes prices.
@@ -249,7 +277,6 @@ Depends on ai_tool_business, l10n_es_aeat.
 
 Depends on ai_tool_business, account_loan.
 
-- `list_loans` List loans and principal by currency. Defaults to posted loans.
 - `get_loan_schedule` Scheduled instalments of posted loans. A booked entry does not prove payment.
 - `get_debt_summary` Outstanding principal of posted loans, grouped by currency.
 
@@ -276,27 +303,21 @@ Depends on ai_tool_business, account_payment_order, account_payment_return.
 - `suggest_reconciliation` Suggest exact partner and amount matches in company currency. Never reconciles.
 - `get_bank_balances` Posted liquidity account balances through the specified date in company currency.
 - `get_cash_forecast` Signed open receivables and payables by maturity month in company currency. Excludes unbooked flows.
-- `get_payment_orders` Review payment orders without executing them.
-- `get_payment_returns` Review returned payments.
 
 ### ai_tool_product
 
 Depends on ai_tool_business, stock.
 
-- `search_products` Search product variants by name, internal reference or barcode.
 - `create_product` **Write** Create a company-specific storable product. List price is in company currency.
 - `update_product` **Write** Change name, barcode or list price on a non-shared single-variant product.
 - `get_product_margin` Current cost and theoretical margin at list price per stock unit, excluding discounts.
 - `get_product_history` Purchase and sale order lines with prices in order currencies when those apps are installed.
-- `list_product_categories` List shared product categories.
 - `create_product_category` **Write** Create a shared category after explicit approval. Review valuation settings in Odoo.
 
 ### ai_tool_stock
 
 Depends on ai_tool_product, stock.
 
-- `list_warehouses` Warehouses, stock locations and operation type IDs.
-- `list_locations` List warehouse and internal locations.
 - `create_warehouse` **Write** Create a warehouse and its standard routes immediately after approval.
 - `create_location` **Write** Create an internal location under a company warehouse or internal location.
 - `get_stock_by_location` On-hand, reserved and free stock by quant. Optional negative on-hand filter.
@@ -316,7 +337,6 @@ Depends on ai_tool_stock.
 Depends on ai_tool_stock.
 
 - `create_stock_picking` **Write** Draft a receipt or delivery with partner, or an internal transfer with two internal locations. Stock units only.
-- `list_pending_transfers` List open receipts, deliveries and internal transfers.
 - `get_picking_details` Review picking, quantities, units and locations before validation.
 - `validate_picking` **Write** Execute all quantities after explicit approval. Stock, accounting and OCA counterpart operations may follow. Complex operations require Odoo.
 - `create_return` **Write** Prepare a full return for the remaining quantities. May reserve stock. Does not validate the return.

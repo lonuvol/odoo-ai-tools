@@ -67,27 +67,6 @@ def dates(start, end, field="date"):
 class AiTool(models.Model):
     _inherit = "ai.tool"
 
-    @tool(offset=PAGE)
-    def _ai_list_warehouses(self, company_id, offset=0):
-        """Warehouses, stock locations and operation type IDs."""
-        return page(
-            scoped(self, company_id),
-            "stock.warehouse",
-            "name code view_location_id lot_stock_id in_type_id out_type_id int_type_id",
-            offset=offset,
-        )
-
-    @tool(offset=PAGE)
-    def _ai_list_locations(self, company_id, offset=0):
-        """List warehouse and internal locations."""
-        return page(
-            scoped(self, company_id),
-            "stock.location",
-            "complete_name location_id usage barcode",
-            [("usage", "in", ["internal", "view"])],
-            offset,
-        )
-
     @tool("name code confirm", name=TEXT, code=TEXT, confirm=FLAG)
     @atomic_write
     def _ai_create_warehouse(self, company_id, name, code, confirm):

@@ -97,24 +97,3 @@ class AiTool(models.Model):
                 ["date_maturity:month", "account_id"],
             ),
         }
-
-    @tool(offset=PAGE)
-    def _ai_get_payment_orders(self, company_id, offset=0):
-        """Review payment orders without executing them."""
-        return page(
-            scoped(self, company_id),
-            "account.payment.order",
-            "name state payment_type payment_mode_id date_scheduled total_company_currency company_currency_id",
-            offset=offset,
-        )
-
-    @tool("start end", **PERIOD, offset=PAGE)
-    def _ai_get_payment_returns(self, company_id, start, end, offset=0):
-        """Review returned payments."""
-        return page(
-            scoped(self, company_id),
-            "payment.return",
-            "name date journal_id state total_amount",
-            period(start, end),
-            offset,
-        )

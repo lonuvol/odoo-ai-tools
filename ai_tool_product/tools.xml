@@ -1,11 +1,4 @@
 <odoo>
-  <record id="search_products" model="ai.tool">
-    <field name="name">search_products</field>
-    <field name="description">Search product variants by name, internal reference or barcode.</field>
-    <field name="function_name">_ai_search_products</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
   <record id="create_product" model="ai.tool">
     <field name="name">create_product</field>
     <field name="description">Create a company-specific storable product. List price is in company currency.</field>
@@ -31,13 +24,6 @@
     <field name="name">get_product_history</field>
     <field name="description">Purchase and sale order lines with prices in order currencies when those apps are installed.</field>
     <field name="function_name">_ai_get_product_history</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
-  <record id="list_product_categories" model="ai.tool">
-    <field name="name">list_product_categories</field>
-    <field name="description">List shared product categories.</field>
-    <field name="function_name">_ai_list_product_categories</field>
     <field name="kind">generic</field>
     <field name="model_id" ref="ai_tool.model_ai_tool" />
   </record>

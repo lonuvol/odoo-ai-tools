@@ -1,18 +1,4 @@
 <odoo>
-  <record id="list_warehouses" model="ai.tool">
-    <field name="name">list_warehouses</field>
-    <field name="description">Warehouses, stock locations and operation type IDs.</field>
-    <field name="function_name">_ai_list_warehouses</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
-  <record id="list_locations" model="ai.tool">
-    <field name="name">list_locations</field>
-    <field name="description">List warehouse and internal locations.</field>
-    <field name="function_name">_ai_list_locations</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
   <record id="create_warehouse" model="ai.tool">
     <field name="name">create_warehouse</field>
     <field name="description">Create a warehouse and its standard routes immediately after approval.</field>

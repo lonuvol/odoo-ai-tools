@@ -3,12 +3,10 @@ from odoo.addons.ai_tool_business.common import (
     FLAG,
     ID,
     NUM,
-    PAGE,
     TEXT,
     atomic_write,
     choice,
     company,
-    page,
     scoped,
     tool,
 )
@@ -147,18 +145,6 @@ class AiTool(models.Model):
             partner_id,
             source_id,
             destination_id,
-        )
-
-    @tool(offset=PAGE)
-    def _ai_list_pending_transfers(self, company_id, offset=0):
-        """List open receipts, deliveries and internal transfers."""
-        return page(
-            scoped(self, company_id),
-            "stock.picking",
-            "name state scheduled_date origin picking_type_id location_id location_dest_id partner_id",
-            [("state", "not in", ["done", "cancel"])],
-            offset,
-            "scheduled_date,id",
         )
 
     @tool("picking_id", picking_id=ID)

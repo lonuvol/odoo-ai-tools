@@ -1,11 +1,4 @@
 <odoo>
-  <record id="query" model="ai.tool">
-    <field name="name">query_business_records</field>
-    <field name="description">Read records in one company, including shared contacts. Filter by ID or text.</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-    <field name="function_name">_ai_query_business_records</field>
-    <field name="kind">generic</field>
-  </record>
   <record id="create_invoice" model="ai.tool">
     <field name="name">create_invoice</field>
     <field name="description">Create a draft customer or vendor invoice. Use IDs from the selected company. Never posts or sends.</field>

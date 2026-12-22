@@ -6,13 +6,6 @@
     <field name="kind">generic</field>
     <field name="model_id" ref="ai_tool.model_ai_tool" />
   </record>
-  <record id="list_pending_transfers" model="ai.tool">
-    <field name="name">list_pending_transfers</field>
-    <field name="description">List open receipts, deliveries and internal transfers.</field>
-    <field name="function_name">_ai_list_pending_transfers</field>
-    <field name="kind">generic</field>
-    <field name="model_id" ref="ai_tool.model_ai_tool" />
-  </record>
   <record id="get_picking_details" model="ai.tool">
     <field name="name">get_picking_details</field>
     <field name="description">Review picking, quantities, units and locations before validation.</field>

@@ -1,3 +1,4 @@
+from odoo.addons.ai_tool_business.common import check_report_fields
 from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase, new_test_user
 
@@ -37,6 +38,25 @@ class TestAccess(TransactionCase):
         for columns in ([], ["email", "email"]):
             with self.assertRaises(AccessError):
                 tool._ai_company_search_read(company.id, model.model, columns)
+        read = tool._ai_company_search_read
+        alternatives = [
+            ["id", "=", actor.partner_id.id],
+            ["email", "=", "probe@example.invalid"],
+        ]
+        result = read(
+            company.id,
+            model.model,
+            ["id"],
+            domain=[["id", "=", 0]],
+            any_of=alternatives,
+        )
+        self.assertFalse(result["records"])
+        with self.assertRaises(AccessError):
+            read(company.id, model.model, ["id"], any_of=[["phone", "=", "x"]])
         email.ai_sensitive = True
+        with self.assertRaises(AccessError):
+            check_report_fields(tool.env, model.model, ["id"], [("email", "=", False)])
+        with self.assertRaises(AccessError):
+            read(company.id, model.model, ["id"], any_of=alternatives)
         with self.assertRaises(AccessError):
             run(**params)

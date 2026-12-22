@@ -3,7 +3,7 @@ from datetime import date
 from functools import wraps
 
 from odoo.addons.ai_tool.tools import aitool
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 from .tools import ID, TEXT, positive, scoped  # noqa: F401
 
@@ -35,12 +35,30 @@ def company(env):
     return [("company_id", "=", env.company.id)]
 
 
+def check_report_fields(env, model, names, domain):
+    """Apply OCA exclusions to fixed report columns and search paths."""
+    blocked = env["ir.model"]._ai_forbidden_fields()
+    paths = {name.split(":")[0] for name in names}
+    paths.update(term[0] for term in domain if isinstance(term, (tuple, list)))
+    for path in paths:
+        obj = env[model]
+        for name in path.split("."):
+            field = obj._fields[name]
+            if field in blocked:
+                raise AccessError("A report field is unavailable to AI")
+            if field.relational:
+                obj = env[field.comodel_name]
+
+
 def page(env, model, columns, domain=(), offset=0, order="id"):
     if type(offset) is not int or offset < 0:
         raise ValidationError("Invalid offset")
+    fields = columns.split()
+    sort_fields = [part.split()[0] for part in order.split(",")]
+    check_report_fields(env, model, fields + sort_fields, domain)
     rows = env[model].search_read(
         company(env) + list(domain),
-        columns.split(),
+        fields,
         offset=offset,
         limit=51,
         order=order,
@@ -52,6 +70,7 @@ def page(env, model, columns, domain=(), offset=0, order="id"):
 
 
 def sums(env, model, domain, measures, groups):
+    check_report_fields(env, model, measures + groups, domain)
     rows = env[model].read_group(
         company(env) + domain,
         [key.split(":")[0] for key in groups] + [name + ":sum" for name in measures],

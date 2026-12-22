@@ -1,6 +1,5 @@
 from odoo import models
 from odoo.addons.ai_tool_business.common import (
-    FLAG,
     ID,
     PAGE,
     PERIOD,
@@ -15,18 +14,6 @@ from odoo.addons.ai_tool_business.common import (
 
 class AiTool(models.Model):
     _inherit = "ai.tool"
-
-    @tool(offset=PAGE, include_closed=FLAG)
-    def _ai_list_loans(self, company_id, offset=0, include_closed=False):
-        """List loans and principal by currency. Defaults to posted loans."""
-        domain = [] if include_closed else [("state", "=", "posted")]
-        return page(
-            scoped(self, company_id),
-            "account.loan",
-            "name partner_id state start_date currency_id loan_amount pending_principal_amount rate",
-            domain,
-            offset,
-        )
 
     @tool("start end", **PERIOD, loan_id=ID, offset=PAGE)
     def _ai_get_loan_schedule(self, company_id, start, end, loan_id=None, offset=0):
